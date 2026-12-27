@@ -1,9 +1,15 @@
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { MarkdownComponent, provideMarkdown } from 'ngx-markdown';
+import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { Repository } from 'src/@types';
+import { routes } from '../app.routes';
+import { CatalogueService } from '../services/catalogue/catalogue.service';
 import { RepoDetailsComponent } from './repo-details.component';
 
 const RETURN_URL_KEY = 'azerothcore.catalogue.returnUrl';
@@ -177,5 +183,50 @@ describe('RepoDetailsComponent', () => {
     sessionStorage.setItem(RETURN_URL_KEY, '/details/1');
 
     expect(backLink(create(repository()))).toBe('/home');
+  });
+
+  it('should not link back to another canonical detail page', () => {
+    sessionStorage.setItem(RETURN_URL_KEY, '/catalogue/details/1/mod-bg-twinpeaks');
+
+    expect(backLink(create(repository()))).toBe('/home');
+  });
+});
+
+describe('RepoDetailsComponent routes', () => {
+  const navigate = async (url: string) => {
+    const repo = repository();
+    const getLocalRepo = jasmine.createSpy().and.returnValue(of(repo));
+    const getReadme = jasmine.createSpy().and.returnValue(of(''));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        provideLocationMocks(),
+        provideMarkdown(),
+        { provide: CatalogueService, useValue: { getLocalRepo, getReadme } },
+      ],
+    });
+
+    const harness = await RouterTestingHarness.create(url);
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    return { location: TestBed.inject(Location), getLocalRepo, getReadme };
+  };
+
+  const canonical = '/catalogue/details/215361574/mod-bg-twinpeaks';
+
+  [
+    { url: '/catalogue/details/215361574', name: 'ID-only route' },
+    { url: '/catalogue/details/215361574/not-the-name', name: 'mismatched name route' },
+    { url: canonical, name: 'canonical route' },
+  ].forEach(({ url, name }) => {
+    it(`should resolve the repository for the ${name} and keep ${canonical}`, async () => {
+      const { location, getLocalRepo, getReadme } = await navigate(url);
+
+      expect(getLocalRepo).toHaveBeenCalledWith(215361574);
+      expect(getReadme).toHaveBeenCalledTimes(1);
+      expect(location.path()).toBe(canonical);
+    });
   });
 });

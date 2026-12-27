@@ -5,6 +5,7 @@ import { faStar } from '@fortawesome/free-solid-svg-icons';
 import { MomentModule } from 'ngx-moment';
 import { Repository } from 'src/@types';
 import { FALLBACK_REPO_ICON, repoIconUrl } from '../services/catalogue/repo-icon';
+import { repoDetailsLink } from '../services/catalogue/repo-url';
 
 const MAX_VISIBLE_TOPICS = 4;
 
@@ -21,6 +22,7 @@ export class RepoComponent {
 
   protected readonly faStar = faStar;
   protected readonly fallbackIcon = FALLBACK_REPO_ICON;
+  protected readonly repoDetailsLink = repoDetailsLink;
 
   protected readonly icon = linkedSignal(() => repoIconUrl(this.repo().full_name));
   protected readonly visibleTopics = computed(() => (this.repo().topics ?? []).slice(0, MAX_VISIBLE_TOPICS));

@@ -9,8 +9,15 @@ export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'home', component: HomeComponent },
   { path: 'tab/:tab', component: HomeComponent },
+  { path: 'catalogue.html', component: HomeComponent },
   {
-    path: 'details/:id',
+    path: 'catalogue/details/:id',
+    component: RepoDetailsComponent,
+    resolve: { data: repoDetailsResolver },
+    runGuardsAndResolvers: 'paramsChange',
+  },
+  {
+    path: 'catalogue/details/:id/:name',
     component: RepoDetailsComponent,
     resolve: { data: repoDetailsResolver },
     runGuardsAndResolvers: 'paramsChange',

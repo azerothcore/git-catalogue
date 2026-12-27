@@ -31,7 +31,7 @@ describe('RepoComponent', () => {
   it('should link to the details page and show the repository', () => {
     const element = render();
 
-    expect(element.querySelector('a.repo-row')?.getAttribute('href')).toBe('/details/7');
+    expect(element.querySelector('a.repo-row')?.getAttribute('href')).toBe('/catalogue/details/7/mod-example');
     expect(element.querySelector('.repo-row-name')?.textContent).toBe('mod-example');
     expect(element.querySelector('.repo-row-author')?.textContent).toBe('azerothcore/mod-example');
     expect(element.querySelector('.repo-row-description')?.textContent).toBe('Example module');
