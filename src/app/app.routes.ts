@@ -23,4 +23,5 @@ export const routes: Routes = [
     runGuardsAndResolvers: 'paramsChange',
   },
   { path: 'how-to', component: HowtoComponent },
+  { path: '**', component: HomeComponent },
 ];

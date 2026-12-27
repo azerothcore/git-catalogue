@@ -11,25 +11,27 @@ export function repoDetailsLink(repo: Pick<Repository, 'id' | 'name'>): (string 
   return [DETAILS_PATH_PREFIX, repo.id, repo.name];
 }
 
-const DETAILS_HASH = /^#\/details\/(\d+)(?:\/(.*))?$/;
+const DETAILS_HASH = /^#\/details\/(\d+)(?:\/.*)?$/;
 const TAB_HASH = /^#\/tab\/([^/?#]+)$/;
 
 export function legacyHashTarget(hash: string): string | null {
-  const details = DETAILS_HASH.exec(hash);
+  const hashPath = hash.split('?')[0];
+
+  const details = DETAILS_HASH.exec(hashPath);
   if (details) {
     return repoDetailsPath(parseInt(details[1], 10));
   }
 
-  if (hash === '#/' || hash === '#/home') {
+  if (hashPath === '#/' || hashPath === '#/home') {
     return '/catalogue.html';
   }
 
-  const tab = TAB_HASH.exec(hash);
+  const tab = TAB_HASH.exec(hashPath);
   if (tab) {
     return `/tab/${tab[1]}`;
   }
 
-  if (hash === '#/how-to') {
+  if (hashPath === '#/how-to') {
     return '/how-to';
   }
 

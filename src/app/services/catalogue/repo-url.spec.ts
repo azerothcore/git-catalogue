@@ -25,17 +25,21 @@ describe('legacyHashTarget', () => {
     { hash: '#/details/7', want: '/catalogue/details/7' },
     { hash: '#/details/7/mod-example', want: '/catalogue/details/7' },
     { hash: '#/details/7/any/other/name', want: '/catalogue/details/7' },
+    { hash: '#/details/7?query', want: '/catalogue/details/7' },
     { hash: '#/', want: '/catalogue.html' },
     { hash: '#/home', want: '/catalogue.html' },
+    { hash: '#/home?query', want: '/catalogue.html' },
     { hash: '#/tab/module', want: '/tab/module' },
+    { hash: '#/tab/module?query', want: '/tab/module' },
     { hash: '#/how-to', want: '/how-to' },
+    { hash: '#/how-to?query', want: '/how-to' },
   ].forEach(({ hash, want }) => {
     it(`should rewrite ${hash} to ${want}`, () => {
       expect(legacyHashTarget(hash)).toBe(want);
     });
   });
 
-  ['', '#', '#/unknown', '#/details/abc', '#/details/7?query', '#/tab/'].forEach((hash) => {
+  ['', '#', '#/unknown', '#/details/abc', '#/tab/'].forEach((hash) => {
     it(`should leave ${JSON.stringify(hash)} alone`, () => {
       expect(legacyHashTarget(hash)).toBeNull();
     });
