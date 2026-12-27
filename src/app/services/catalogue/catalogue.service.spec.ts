@@ -151,6 +151,47 @@ describe('CatalogueService', () => {
     });
   });
 
+  describe('blacklist', () => {
+    const ids = (service: CatalogueService) =>
+      service
+        .tabItems('Modules')()
+        ?.map((item) => item.id);
+
+    it('should leave blacklisted repositories out of a pre-generated tab, whatever their case', () => {
+      const { service, http } = setup({ ...fileConfig(), blacklist: ['Org/Repo-1'] });
+      service.tabItems('Modules');
+
+      http.expectOne(FILE_URL).flush({ organizations: { org: { module: [repo(1), repo(2)] } } });
+
+      expect(ids(service)).toEqual([2]);
+    });
+
+    it('should leave blacklisted repositories out of the GitHub search results', () => {
+      const { service, http } = setup(apiConfig({ blacklist: ['org/repo-1'] }));
+      service.tabItems('Modules');
+
+      http
+        .expectOne((request) => request.url.startsWith('https://api.github.com/search/repositories'))
+        .flush({ total_count: 2, items: [repo(1), repo(2)] });
+
+      expect(ids(service)).toEqual([2]);
+    });
+
+    it('should apply to a list cached before the repository was blacklisted', () => {
+      localStorage.setItem('org-module', JSON.stringify({ timeDate: Date.now(), value: [repo(1), repo(2)] }));
+      const { service } = setup(apiConfig({ blacklist: ['org/repo-1'] }));
+
+      expect(ids(service)).toEqual([2]);
+    });
+
+    it('should keep a repository with the same name under another owner', () => {
+      localStorage.setItem('org-module', JSON.stringify({ timeDate: Date.now(), value: [repo(1), repo(2, { full_name: 'fork/repo-1' })] }));
+      const { service } = setup(apiConfig({ blacklist: ['org/repo-1'] }));
+
+      expect(ids(service)).toEqual([2]);
+    });
+  });
+
   describe('getLocalRepo', () => {
     const readRepo = (service: CatalogueService, id: number) => {
       let result: Repository | undefined;

@@ -6,6 +6,7 @@ export interface Config {
   usePreGeneratedFile?: boolean;  // Option to use pre-generated file instead of API
   preGeneratedFileUrl?: string;   // URL to the pre-generated file
   globalSearch?: boolean;         // Global default for searching across all GitHub vs org-specific
+  blacklist?: string[];           // Repositories to hide from every tab, as "owner/repo" (case-insensitive)
 }
 
 export interface Tab {

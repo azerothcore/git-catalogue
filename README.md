@@ -98,9 +98,8 @@ You can also configure the data source in your local configuration file (`src/as
 
 This project uses a configuration system that prevents conflicts with upstream updates:
 
-- **`src/assets/config.default.json`** (tracked) - Default configuration
+- **`src/assets/config.default.json`** (tracked) - Default configuration, and the template for your local one
 - **`src/assets/config.json`** (git-ignored) - Your local configuration
-- **`src/assets/config.example.json`** (tracked) - Template for local configuration
 
 ### How it works:
 1. The app first tries to load `config.json` (your local config)
@@ -109,9 +108,19 @@ This project uses a configuration system that prevents conflicts with upstream u
 
 ### Setting up your configuration:
 ```bash
-cp src/assets/config.example.json src/assets/config.json
+cp src/assets/config.default.json src/assets/config.json
 # Edit config.json with your settings
 ```
+
+### Hiding repositories
+Set the `blacklist` key in `src/assets/config.json`, next to the other settings, to the repositories to hide, as `owner/repo` (case-insensitive). They are left out of every tab, with both data sources:
+```json
+{
+  "blacklist": ["some-owner/some-repo", "another-owner/another-repo"]
+}
+```
+
+The blacklist only affects the lists: the details page of a hidden repository still opens from a direct link.
 
 ## GitHub Actions Setup
 

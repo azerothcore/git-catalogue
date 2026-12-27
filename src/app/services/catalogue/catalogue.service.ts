@@ -42,6 +42,8 @@ export class CatalogueService {
 
   readonly config = inject(APP_CONFIG);
 
+  private readonly blacklist = new Set(this.config.blacklist?.map((fullName) => fullName.toLowerCase()));
+
   private readonly tabItemsByName = new Map<string, Signal<Repository[] | undefined>>();
 
   // every tab reads the same file, so one download is enough
@@ -54,6 +56,8 @@ export class CatalogueService {
     let items = this.tabItemsByName.get(tabName);
     if (!items) {
       const items$ = this.loadTab(this.config.tabs[tabName]).pipe(
+        // the cache keeps the full list, so a blacklist change applies without waiting for it to expire
+        map((repos) => repos.filter((repo) => !this.blacklist.has(repo.full_name?.toLowerCase()))),
         // toSignal would rethrow the error on every read and break the whole template
         catchError((error) => {
           console.error(error);
