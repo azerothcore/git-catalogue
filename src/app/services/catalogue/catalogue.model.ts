@@ -7,6 +7,7 @@ export interface Config {
   preGeneratedFileUrl?: string;   // URL to the pre-generated file
   globalSearch?: boolean;         // Global default for searching across all GitHub vs org-specific
   blacklist?: string[];           // Repositories to hide from every tab, as "owner/repo" (case-insensitive)
+  defaultIconUrl?: string;        // Picture of the repositories without a working icon.png
 }
 
 export interface Tab {

@@ -8,7 +8,8 @@ import { MarkdownComponent } from 'ngx-markdown';
 import { EmojiFixupPipe } from '../pipes/emoji-fixup.pipe';
 import { TimeAgoPipe } from '../pipes/time-ago.pipe';
 import { AUTHOR_PATH } from '../services/catalogue/author';
-import { FALLBACK_REPO_ICON, repoIconUrl } from '../services/catalogue/repo-icon';
+import { CatalogueService } from '../services/catalogue/catalogue.service';
+import { fallbackIconUrl, repoIconUrl } from '../services/catalogue/repo-icon';
 import { repoDetailsPath } from '../services/catalogue/repo-url';
 import { RepoDetailsData } from '../services/resolvers/repo-details.resolver';
 import { readReturnUrl } from '../services/storage/session-storage';
@@ -34,7 +35,7 @@ export class RepoDetailsComponent {
   protected readonly faBalanceScale = faBalanceScale;
   protected readonly faCode = faCode;
   protected readonly faExclamationCircle = faExclamationCircle;
-  protected readonly fallbackIcon = FALLBACK_REPO_ICON;
+  protected readonly fallbackIcon = fallbackIconUrl(inject(CatalogueService).config);
   protected readonly returnUrl = readReturnUrl();
 
   protected readonly repo = computed(() => this.data().repo);
