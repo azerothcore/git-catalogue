@@ -31,11 +31,23 @@ describe('RepoComponent', () => {
   it('should link to the details page and show the repository', () => {
     const element = render();
 
-    expect(element.querySelector('a.repo-row')?.getAttribute('href')).toBe('/catalogue/details/7/mod-example');
+    expect(element.querySelector('a.repo-row-link')?.getAttribute('href')).toBe('/catalogue/details/7/mod-example');
     expect(element.querySelector('.repo-row-name')?.textContent).toBe('mod-example');
-    expect(element.querySelector('.repo-row-author')?.textContent).toBe('azerothcore/mod-example');
+    expect(element.querySelector('.repo-row-author')?.textContent?.trim()).toBe('azerothcore/mod-example');
     expect(element.querySelector('.repo-row-description')?.textContent).toBe('Example module');
     expect(element.querySelector('.repo-row-updated')).not.toBeNull();
+  });
+
+  it('should link the owner to the author page, outside of the details link', () => {
+    const link = render({ owner: { login: 'AzerothCore' } as Repository['owner'] }).querySelector('.repo-row-author a');
+
+    expect(link?.textContent).toBe('AzerothCore');
+    expect(link?.getAttribute('href')).toBe('/catalogue.html?author=AzerothCore');
+    expect(link?.parentElement?.closest('a')).toBeNull();
+  });
+
+  it('should take the author from the full name when the owner is missing', () => {
+    expect(render().querySelector('.repo-row-author a')?.getAttribute('href')).toBe('/catalogue.html?author=azerothcore');
   });
 
   it('should show at most four topics', () => {

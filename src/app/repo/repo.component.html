@@ -1,10 +1,20 @@
-<a class="repo-row" [routerLink]="repoDetailsLink(repo())">
+<div class="repo-row">
   <img class="repo-row-icon" [src]="icon()" [alt]="repo().name" loading="lazy" (error)="icon.set(fallbackIcon)" />
 
   <div class="repo-row-body">
     <div class="repo-row-head">
-      <h3 class="repo-row-name">{{ repo().name }}</h3>
-      <span class="repo-row-author">{{ repo().full_name }}</span>
+      <h3 class="repo-row-name">
+        <a class="repo-row-link" [routerLink]="repoDetailsLink(repo())">{{ repo().name }}</a>
+      </h3>
+      <span class="repo-row-author">
+        @if (author(); as login) {
+          <a [routerLink]="authorPath" [queryParams]="{ author: login }" [attr.aria-label]="`Repositories by ${login}`">{{ login }}</a>/{{
+            repo().name
+          }}
+        } @else {
+          {{ repo().name }}
+        }
+      </span>
     </div>
 
     @if (repo().description; as description) {
@@ -38,4 +48,4 @@
     }
     <span class="repo-row-arrow" aria-hidden="true">→</span>
   </div>
-</a>
+</div>

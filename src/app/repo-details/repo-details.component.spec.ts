@@ -144,6 +144,13 @@ describe('RepoDetailsComponent', () => {
     expect(window.parent.document.title).toBe('mod-bg-twinpeaks');
   });
 
+  it('should link the owner to the author page', () => {
+    const element: HTMLElement = create(repository()).nativeElement;
+    const links = Array.from(element.querySelectorAll('a')).filter((link) => link.textContent === 'Helias');
+
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(Array(3).fill('/catalogue.html?author=Helias'));
+  });
+
   it('should fall back to the default logo when the repository has no icon', () => {
     const fixture = create(repository());
     const logo: HTMLImageElement = fixture.nativeElement.querySelector('.repo-hero-logo');

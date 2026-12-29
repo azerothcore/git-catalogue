@@ -14,6 +14,7 @@ Example:
 - **Automatic Caching**: Local storage caching to reduce API calls
 - **GitHub Actions Integration**: Automated repository data generation and deployment
 - **Configurable Topics**: Support for multiple organizations and topic filtering
+- **Author Pages**: `catalogue.html?author=<login>` lists every repository of an author, across all tabs
 - **Performance Optimized**: Reduce API rate limits with pre-generated data
 
 ## Quick Setup

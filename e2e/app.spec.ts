@@ -64,9 +64,37 @@ test.describe('Git Catalogue App', () => {
     await page.route('**/catalogue.json', (route) => route.fulfill({ json: { organizations } }));
 
     await page.goto('/');
-    await expect(page.locator('a.repo-row').first()).toBeVisible();
+    await expect(page.locator('.repo-row').first()).toBeVisible();
 
     const tabBody = page.locator('.mat-mdc-tab-body-active .mat-mdc-tab-body-content');
     expect(await tabBody.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  });
+
+  test('should open the page of an author from the list and return with the back button', async ({ page }) => {
+    const repository = (id: number) => ({
+      id,
+      name: `mod-${id}`,
+      full_name: `Someone/mod-${id}`,
+      stargazers_count: id,
+      created_at: '2024-01-01T00:00:00Z',
+      owner: { login: 'Someone' },
+    });
+    const config = await (await page.request.get('/assets/config.json')).json();
+    const { org, topic } = Object.values<{ org: string; topic: string }>(config.tabs)[0];
+    await page.route('**/catalogue.json', (route) =>
+      route.fulfill({ json: { organizations: { [org]: { [topic]: [repository(1), repository(2)] } } } }),
+    );
+
+    await page.goto('/catalogue.html');
+    await page.getByRole('link', { name: 'Repositories by Someone' }).first().click();
+    await expect(page).toHaveURL('/catalogue.html?author=Someone');
+    await expect(page.getByRole('heading', { level: 1, name: 'Someone' })).toBeVisible();
+    await expect(page.locator('.repo-row')).toHaveCount(2);
+
+    await page.reload();
+    await expect(page.locator('.repo-row')).toHaveCount(2);
+
+    await page.goBack();
+    await expect(page.locator('mat-tab-group')).toBeVisible();
   });
 });

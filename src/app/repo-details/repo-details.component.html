@@ -2,7 +2,7 @@
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a [routerLink]="returnUrl"><fa-icon [icon]="faCaretLeft" /> Catalogue</a>
     <span class="sep">/</span>
-    <a [href]="ownerUrl()" target="_blank" rel="noopener">{{ repo().owner.login }}</a>
+    <a [routerLink]="authorPath" [queryParams]="{ author: repo().owner.login }">{{ repo().owner.login }}</a>
     <span class="sep">/</span>
     <span class="current">{{ repo().name }}</span>
   </nav>
@@ -15,7 +15,7 @@
         <h1>{{ repo().name }}</h1>
         <span class="repo-hero-owner">
           by
-          <a [href]="ownerUrl()" target="_blank" rel="noopener">{{ repo().owner.login }}</a>
+          <a [routerLink]="authorPath" [queryParams]="{ author: repo().owner.login }">{{ repo().owner.login }}</a>
         </span>
       </div>
 
@@ -100,7 +100,7 @@
         <div>
           <dt>Owner</dt>
           <dd>
-            <a [href]="ownerUrl()" target="_blank" rel="noopener">{{ repo().owner.login }}</a>
+            <a [routerLink]="authorPath" [queryParams]="{ author: repo().owner.login }">{{ repo().owner.login }}</a>
           </dd>
         </div>
         <div>

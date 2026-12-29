@@ -4,6 +4,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faStar } from '@fortawesome/free-solid-svg-icons';
 import { MomentModule } from 'ngx-moment';
 import { Repository } from 'src/@types';
+import { AUTHOR_PATH, repoAuthor } from '../services/catalogue/author';
 import { FALLBACK_REPO_ICON, repoIconUrl } from '../services/catalogue/repo-icon';
 import { repoDetailsLink } from '../services/catalogue/repo-url';
 
@@ -23,8 +24,10 @@ export class RepoComponent {
   protected readonly faStar = faStar;
   protected readonly fallbackIcon = FALLBACK_REPO_ICON;
   protected readonly repoDetailsLink = repoDetailsLink;
+  protected readonly authorPath = AUTHOR_PATH;
 
   protected readonly icon = linkedSignal(() => repoIconUrl(this.repo().full_name));
+  protected readonly author = computed(() => repoAuthor(this.repo()));
   protected readonly visibleTopics = computed(() => (this.repo().topics ?? []).slice(0, MAX_VISIBLE_TOPICS));
   protected readonly isPopular = computed(() => this.repo().stargazers_count > 300);
   protected readonly starList = computed(() => {

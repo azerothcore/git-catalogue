@@ -18,3 +18,9 @@ export function writeSessionItem(key: string, value: string | null): void {
     }
   } catch {}
 }
+
+/** Last list the user was on, for the links back to the catalogue */
+export function readReturnUrl(): string {
+  const url = readSessionItem(RETURN_URL_STORAGE_KEY);
+  return url?.startsWith('/') && !url.startsWith('/details/') && !url.startsWith('/catalogue/details/') ? url : '/home';
+}
