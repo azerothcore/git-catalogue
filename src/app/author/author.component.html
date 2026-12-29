@@ -35,17 +35,23 @@
 
     <div class="result-list">
       @for (item of pageItems(); track item.id; let i = $index) {
-        <app-repo [style.animation-delay.ms]="i * 45" [repo]="item" [linkAuthor]="false" [starDelay]="i * 160" />
+        <app-repo
+          [style.animation-delay.ms]="staggeredRow(i) * 45"
+          [repo]="item"
+          [linkAuthor]="false"
+          [starDelay]="staggeredRow(i) * 160"
+        />
       }
     </div>
 
-    @if (repos().length > pageSize) {
+    @if (repos().length > pageSize.options[0]) {
       <mat-paginator
         [pageIndex]="pageIndex()"
         [length]="repos().length"
-        [pageSize]="pageSize"
+        [pageSize]="pageSize.size()"
+        [pageSizeOptions]="pageSize.options"
+        [selectConfig]="pageSizeSelectConfig"
         (page)="onPageChange($event)"
-        [hidePageSize]="true"
       />
     }
   } @else if (loading()) {

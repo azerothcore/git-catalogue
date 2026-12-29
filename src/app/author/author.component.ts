@@ -8,10 +8,11 @@ import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { faCaretLeft, faSearch, faSortAmountDown } from '@fortawesome/free-solid-svg-icons';
 import { Repository } from 'src/@types';
 import { resultsLabel, SORT_OPTIONS, sortRepositories } from '../home/catalogue-filter';
-import { readSort, SORT_STORAGE_KEY } from '../home/home.component';
+import { LAST_STAGGERED_ROW, readSort, SORT_STORAGE_KEY } from '../home/home.component';
 import { RepoComponent } from '../repo/repo.component';
 import { AUTHOR_PATH, repoAuthor } from '../services/catalogue/author';
 import { CatalogueService } from '../services/catalogue/catalogue.service';
+import { PageSizeService } from '../services/page-size/page-size.service';
 import { readReturnUrl, writeSessionItem } from '../services/storage/session-storage';
 
 @Component({
@@ -38,7 +39,8 @@ export class AuthorComponent {
   protected readonly faSortAmountDown = faSortAmountDown;
   protected readonly sortOptions = SORT_OPTIONS;
   protected readonly skeletonRows = [0, 1, 2, 3, 4, 5];
-  protected readonly pageSize = this.catalogueService.config.pageSize;
+  protected readonly pageSize = inject(PageSizeService);
+  protected readonly pageSizeSelectConfig = { panelClass: 'page-size-panel' };
   protected readonly returnUrl = readReturnUrl();
 
   protected readonly sort = signal(readSort());
@@ -66,11 +68,11 @@ export class AuthorComponent {
 
   private readonly requestedPage = linkedSignal(() => Math.max((parseInt(this.page() ?? '', 10) || 1) - 1, 0));
   protected readonly pageIndex = computed(() =>
-    Math.min(this.requestedPage(), Math.max(Math.ceil(this.repos().length / this.pageSize) - 1, 0)),
+    Math.min(this.requestedPage(), Math.max(Math.ceil(this.repos().length / this.pageSize.size()) - 1, 0)),
   );
   private readonly sorted = computed(() => sortRepositories(this.repos(), this.sort()));
   protected readonly pageItems = computed(() =>
-    this.sorted().slice(this.pageSize * this.pageIndex(), this.pageSize * (this.pageIndex() + 1)),
+    this.sorted().slice(this.pageSize.size() * this.pageIndex(), this.pageSize.size() * (this.pageIndex() + 1)),
   );
 
   constructor() {
@@ -80,8 +82,13 @@ export class AuthorComponent {
     effect(() => writeSessionItem(SORT_STORAGE_KEY, this.sort()));
   }
 
-  protected onPageChange({ pageIndex }: PageEvent): void {
+  protected onPageChange({ pageIndex, pageSize }: PageEvent): void {
+    this.pageSize.setSize(pageSize);
     this.goToPage(pageIndex);
+  }
+
+  protected staggeredRow(index: number): number {
+    return Math.min(index, LAST_STAGGERED_ROW);
   }
 
   protected goToPage(pageIndex: number): void {

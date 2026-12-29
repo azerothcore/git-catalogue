@@ -10,6 +10,8 @@ import { Repository } from 'src/@types';
 import { routes } from '../app.routes';
 import { SORT_STORAGE_KEY } from '../home/home.component';
 import { CatalogueService } from '../services/catalogue/catalogue.service';
+import { APP_CONFIG } from '../services/config/config.token';
+import { PAGE_SIZE_STORAGE_KEY } from '../services/page-size/page-size.service';
 
 describe('AuthorComponent', () => {
   const repo = (id: number, owner: string, stars: number, extra: Partial<Repository> = {}) =>
@@ -45,13 +47,15 @@ describe('AuthorComponent', () => {
   const rows = () => Array.from(element().querySelectorAll('.repo-row-name')).map((row) => row.textContent?.trim());
   const title = () => element().querySelector('h1')?.textContent;
   const path = () => TestBed.inject(Location).path();
-  const goToPage = async (pageIndex: number) => {
-    harness.fixture.debugElement.query(By.directive(MatPaginator)).triggerEventHandler('page', { pageIndex });
+  const paginator = () => harness.fixture.debugElement.query(By.directive(MatPaginator));
+  const goToPage = async (pageIndex: number, pageSize = 2) => {
+    paginator().triggerEventHandler('page', { pageIndex, pageSize });
     await settle();
   };
 
   beforeEach(() => {
     sessionStorage.clear();
+    localStorage.removeItem(PAGE_SIZE_STORAGE_KEY);
     modules = signal<Repository[] | undefined>(MODULES);
     tools = signal<Repository[] | undefined>(TOOLS);
     failedTabs = signal<string[]>([]);
@@ -61,11 +65,15 @@ describe('AuthorComponent', () => {
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         provideLocationMocks(),
+        { provide: APP_CONFIG, useValue: config },
         { provide: CatalogueService, useValue: { config, failedTabs, tabItems: (label: string) => items[label] } },
       ],
     });
   });
-  afterEach(() => sessionStorage.clear());
+  afterEach(() => {
+    sessionStorage.clear();
+    localStorage.removeItem(PAGE_SIZE_STORAGE_KEY);
+  });
 
   it('should show the author and the repositories of every tab once', async () => {
     await open('/catalogue.html?author=Helias');
@@ -154,6 +162,32 @@ describe('AuthorComponent', () => {
 
       expect(rows()).toEqual(want);
     });
+  });
+
+  it('should apply and remember the chosen page size, and keep the select to change it back', async () => {
+    await open('/catalogue.html?author=Helias&page=2');
+
+    await goToPage(0, 10);
+
+    expect(rows()).toEqual(['mod-4', 'mod-2', 'mod-1']);
+    expect(path()).toBe('/catalogue.html?author=Helias');
+    expect(localStorage.getItem(PAGE_SIZE_STORAGE_KEY)).toBe('10');
+    expect(paginator().componentInstance.pageSizeOptions).toEqual([2, 10, 15, 30, 50, 100]);
+  });
+
+  it('should show the last page when the remembered page size moves the page in the URL past the end', async () => {
+    localStorage.setItem(PAGE_SIZE_STORAGE_KEY, '10');
+    await open('/catalogue.html?author=Helias&page=2');
+
+    expect(rows()).toEqual(['mod-4', 'mod-2', 'mod-1']);
+    expect(paginator().componentInstance.pageIndex).toBe(0);
+  });
+
+  it('should not offer page sizes when every one shows all repositories', async () => {
+    await open('/catalogue.html?author=someone');
+
+    expect(rows()).toEqual(['mod-3']);
+    expect(paginator()).toBeNull();
   });
 
   it('should save the sort and return to the first page', async () => {
