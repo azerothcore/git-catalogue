@@ -122,6 +122,16 @@ Set the `blacklist` key in `src/assets/config.json`, next to the other settings,
 
 The blacklist only affects the lists: the details page of a hidden repository still opens from a direct link.
 
+### Default icon
+A repository shows the `icon.png` in the root of its `master` branch. Set the `defaultIconUrl` key in `src/assets/config.json` to choose the picture for the repositories where that file is missing or does not load, in the list and on the details page:
+```json
+{
+  "defaultIconUrl": "https://example.com/default-icon.png"
+}
+```
+
+It can also be a file of your own: put it in `src/assets` and set `assets/default-icon.png`. Without this key, the catalogue uses the AzerothCore logo.
+
 ## GitHub Actions Setup
 
 ### In your website repository

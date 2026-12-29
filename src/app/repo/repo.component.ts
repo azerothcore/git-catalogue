@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faStar } from '@fortawesome/free-solid-svg-icons';
 import { MomentModule } from 'ngx-moment';
 import { Repository } from 'src/@types';
-import { FALLBACK_REPO_ICON, repoIconUrl } from '../services/catalogue/repo-icon';
+import { CatalogueService } from '../services/catalogue/catalogue.service';
+import { fallbackIconUrl, repoIconUrl } from '../services/catalogue/repo-icon';
 import { repoDetailsLink } from '../services/catalogue/repo-url';
 
 const MAX_VISIBLE_TOPICS = 4;
@@ -21,7 +22,7 @@ export class RepoComponent {
   readonly starDelay = input(0);
 
   protected readonly faStar = faStar;
-  protected readonly fallbackIcon = FALLBACK_REPO_ICON;
+  protected readonly fallbackIcon = fallbackIconUrl(inject(CatalogueService).config);
   protected readonly repoDetailsLink = repoDetailsLink;
 
   protected readonly icon = linkedSignal(() => repoIconUrl(this.repo().full_name));
