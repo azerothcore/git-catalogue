@@ -144,11 +144,12 @@
 
               <ng-template #pager>
                 <mat-paginator
-                  [pageIndex]="page()"
+                  [pageIndex]="tab.page()"
                   [length]="tab.matching().length"
-                  [pageSize]="pageSize"
+                  [pageSize]="pageSize.size()"
+                  [pageSizeOptions]="pageSize.options"
+                  [selectConfig]="pageSizeSelectConfig"
                   (page)="onPageChange($event)"
-                  [hidePageSize]="true"
                 />
               </ng-template>
 
@@ -167,7 +168,7 @@
               @if (tab.matching().length > 0) {
                 <div class="result-list">
                   @for (item of tab.pageItems(); track item.id; let i = $index) {
-                    <app-repo [style.animation-delay.ms]="enterDelay(i)" [repo]="item" [starDelay]="i * 160" />
+                    <app-repo [style.animation-delay.ms]="enterDelay(i)" [repo]="item" [starDelay]="starDelay(i)" />
                   }
                 </div>
 

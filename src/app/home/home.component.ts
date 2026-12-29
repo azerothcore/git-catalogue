@@ -21,6 +21,7 @@ import { faFilter, faSearch, faSortAmountDown } from '@fortawesome/free-solid-sv
 import { Repository } from 'src/@types';
 import { RepoComponent } from '../repo/repo.component';
 import { CatalogueService } from '../services/catalogue/catalogue.service';
+import { PageSizeService } from '../services/page-size/page-size.service';
 import { readSessionItem, RETURN_URL_STORAGE_KEY, writeSessionItem } from '../services/storage/session-storage';
 import {
   collectFacets,
@@ -37,6 +38,8 @@ const PAGE_STORAGE_KEY = 'azerothcore.catalogue.page';
 export const SORT_STORAGE_KEY = 'azerothcore.catalogue.sort';
 const SEARCH_STORAGE_KEY = 'azerothcore.catalogue.search';
 const TOP_TOPICS_COUNT = 14;
+// past this row the entrance animations stop adding delay, otherwise the end of a 100 row page stays invisible for seconds
+const LAST_STAGGERED_ROW = 9;
 
 type CatalogueTab = {
   label: string;
@@ -44,6 +47,7 @@ type CatalogueTab = {
   topics: Signal<string[]>;
   languages: Signal<string[]>;
   matching: Signal<Repository[]>;
+  page: Signal<number>;
   pageItems: Signal<Repository[]>;
   resultsLabel: Signal<string>;
 };
@@ -82,7 +86,8 @@ export class HomeComponent {
   protected readonly sortOptions = SORT_OPTIONS;
   protected readonly starOptions = [0, 10, 50, 100, 500];
   protected readonly skeletonRows = [0, 1, 2, 3, 4, 5];
-  protected readonly pageSize = this.config.pageSize;
+  protected readonly pageSize = inject(PageSizeService);
+  protected readonly pageSizeSelectConfig = { panelClass: 'page-size-panel' };
 
   protected readonly page = signal(readPage());
   protected readonly sort = signal(readSort());
@@ -154,6 +159,7 @@ export class HomeComponent {
   }
 
   protected onPageChange(page: PageEvent): void {
+    this.pageSize.setSize(page.pageSize);
     this.page.set(page.pageIndex);
     this.saveRoute();
   }
@@ -203,7 +209,11 @@ export class HomeComponent {
 
   protected enterDelay(index: number): number {
     // Rows fade in pairs, so the list feels like it arrives in small batches.
-    return Math.floor(index / 2) * 90;
+    return Math.floor(Math.min(index, LAST_STAGGERED_ROW) / 2) * 90;
+  }
+
+  protected starDelay(index: number): number {
+    return Math.min(index, LAST_STAGGERED_ROW) * 160;
   }
 
   private createTab(label: string): CatalogueTab {
@@ -211,6 +221,8 @@ export class HomeComponent {
     const facets = computed(() => collectFacets(items() ?? []));
     const matching = computed(() => (items() ?? []).filter((item) => matchesFilters(item, this.repoFilters())));
     const sorted = computed(() => sortRepositories(matching(), this.sort()));
+    // a restored page can lie past the end, e.g. when another browser tab picked a bigger page size
+    const page = computed(() => Math.min(this.page(), Math.max(Math.ceil(matching().length / this.pageSize.size()) - 1, 0)));
 
     return {
       label,
@@ -218,7 +230,8 @@ export class HomeComponent {
       topics: computed(() => facets().topics.slice(0, TOP_TOPICS_COUNT)),
       languages: computed(() => facets().languages),
       matching,
-      pageItems: computed(() => sorted().slice(this.pageSize * this.page(), this.pageSize * (this.page() + 1))),
+      page,
+      pageItems: computed(() => sorted().slice(this.pageSize.size() * page(), this.pageSize.size() * (page() + 1))),
       resultsLabel: computed(() => resultsLabel(matching().length, this.search())),
     };
   }
