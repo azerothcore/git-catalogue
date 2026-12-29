@@ -5,8 +5,8 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { faBalanceScale, faCaretLeft, faCode, faCodeBranch, faExclamationCircle, faEye, faStar } from '@fortawesome/free-solid-svg-icons';
 import { MarkdownComponent } from 'ngx-markdown';
-import { MomentModule } from 'ngx-moment';
 import { EmojiFixupPipe } from '../pipes/emoji-fixup.pipe';
+import { TimeAgoPipe } from '../pipes/time-ago.pipe';
 import { CatalogueService } from '../services/catalogue/catalogue.service';
 import { fallbackIconUrl, repoIconUrl } from '../services/catalogue/repo-icon';
 import { repoDetailsPath } from '../services/catalogue/repo-url';
@@ -24,7 +24,7 @@ function readReturnUrl(): string {
   selector: 'app-repo-details',
   templateUrl: './repo-details.component.html',
   styleUrl: './repo-details.component.scss',
-  imports: [EmojiFixupPipe, FaIconComponent, MarkdownComponent, MomentModule, RouterLink],
+  imports: [EmojiFixupPipe, FaIconComponent, MarkdownComponent, RouterLink, TimeAgoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RepoDetailsComponent {

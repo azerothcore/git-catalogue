@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faStar } from '@fortawesome/free-solid-svg-icons';
-import { MomentModule } from 'ngx-moment';
 import { Repository } from 'src/@types';
+import { TimeAgoPipe } from '../pipes/time-ago.pipe';
 import { CatalogueService } from '../services/catalogue/catalogue.service';
 import { fallbackIconUrl, repoIconUrl } from '../services/catalogue/repo-icon';
 import { repoDetailsLink } from '../services/catalogue/repo-url';
@@ -14,7 +14,7 @@ const MAX_VISIBLE_TOPICS = 4;
   selector: 'app-repo',
   templateUrl: './repo.component.html',
   styleUrl: './repo.component.scss',
-  imports: [FaIconComponent, MomentModule, RouterLink],
+  imports: [FaIconComponent, RouterLink, TimeAgoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RepoComponent {
