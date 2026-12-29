@@ -7,12 +7,12 @@
         <a class="repo-row-link" [routerLink]="repoDetailsLink(repo())">{{ repo().name }}</a>
       </h3>
       <span class="repo-row-author">
-        @if (author(); as login) {
+        @if (linkAuthor() && author(); as login) {
           <a [routerLink]="authorPath" [queryParams]="{ author: login }" [attr.aria-label]="`Repositories by ${login}`">{{ login }}</a>/{{
             repo().name
           }}
         } @else {
-          {{ repo().name }}
+          {{ repo().full_name }}
         }
       </span>
     </div>

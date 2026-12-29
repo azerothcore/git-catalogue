@@ -5,6 +5,10 @@
     <span class="current" aria-current="page">{{ login() }}</span>
   </nav>
 
+  @if (failedTabs().length) {
+    <p class="load-error" role="alert">Some repositories could not be loaded, try again later.</p>
+  }
+
   @if (repos().length) {
     <header class="author-hero">
       @if (avatarUrl(); as avatar) {
@@ -31,7 +35,7 @@
 
     <div class="result-list">
       @for (item of pageItems(); track item.id; let i = $index) {
-        <app-repo [style.animation-delay.ms]="i * 45" [repo]="item" [starDelay]="i * 160" />
+        <app-repo [style.animation-delay.ms]="i * 45" [repo]="item" [linkAuthor]="false" [starDelay]="i * 160" />
       }
     </div>
 

@@ -20,6 +20,7 @@ const MAX_VISIBLE_TOPICS = 4;
 export class RepoComponent {
   readonly repo = input.required<Repository>();
   readonly starDelay = input(0);
+  readonly linkAuthor = input(true);
 
   protected readonly faStar = faStar;
   protected readonly fallbackIcon = FALLBACK_REPO_ICON;

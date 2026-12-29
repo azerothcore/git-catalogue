@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { provideLocationMocks } from '@angular/common/testing';
 import { Component } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
@@ -19,7 +20,13 @@ describe('CatalogueComponent', () => {
   const create = (reducedMotion: boolean) => {
     spyOn(window, 'matchMedia').and.returnValue({ matches: reducedMotion } as MediaQueryList);
     TestBed.configureTestingModule({
-      providers: [provideRouter([{ path: 'next', component: BlankPageComponent }]), provideLocationMocks()],
+      providers: [
+        provideRouter([
+          { path: '', pathMatch: 'full', component: BlankPageComponent },
+          { path: 'next', component: BlankPageComponent },
+        ]),
+        provideLocationMocks(),
+      ],
     });
     fixture = TestBed.createComponent(CatalogueComponent);
   };
@@ -63,6 +70,23 @@ describe('CatalogueComponent', () => {
 
     expect(veil()).toBeNull();
     expect(isReady()).toBeTrue();
+  }));
+
+  it('should scroll to the top on a new page and leave the back button to the browser', fakeAsync(() => {
+    create(true);
+    const scrollTo = spyOn(window, 'scrollTo');
+    const router = TestBed.inject(Router);
+    router.initialNavigation();
+    tick();
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    router.navigateByUrl('/next');
+    tick();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+
+    TestBed.inject(Location).back();
+    tick();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
   }));
 
   it('should cancel its timers and clean up the body when destroyed', fakeAsync(() => {

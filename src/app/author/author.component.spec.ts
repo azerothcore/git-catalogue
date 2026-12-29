@@ -29,6 +29,7 @@ describe('AuthorComponent', () => {
 
   let modules: WritableSignal<Repository[] | undefined>;
   let tools: WritableSignal<Repository[] | undefined>;
+  let failedTabs: WritableSignal<string[]>;
   let harness: RouterTestingHarness;
 
   const settle = async () => {
@@ -53,13 +54,14 @@ describe('AuthorComponent', () => {
     sessionStorage.clear();
     modules = signal<Repository[] | undefined>(MODULES);
     tools = signal<Repository[] | undefined>(TOOLS);
+    failedTabs = signal<string[]>([]);
     const items: Record<string, unknown> = { Modules: modules, Tools: tools };
     const config = { pageSize: 2, tabs: { Modules: { path: '/module' }, Tools: { path: '/tools' } } };
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         provideLocationMocks(),
-        { provide: CatalogueService, useValue: { config, tabItems: (label: string) => items[label] } },
+        { provide: CatalogueService, useValue: { config, failedTabs, tabItems: (label: string) => items[label] } },
       ],
     });
   });
@@ -110,6 +112,19 @@ describe('AuthorComponent', () => {
     await settle();
     expect(element().querySelector('.skeleton-list')).toBeNull();
     expect(element().querySelector('.empty-state')).not.toBeNull();
+  });
+
+  it('should say so when a tab could not be loaded', async () => {
+    tools.set(undefined);
+    failedTabs.set(['Tools']);
+    await open('/catalogue.html?author=nobody');
+    expect(element().querySelector('.load-error')).not.toBeNull();
+    expect(element().querySelector('.empty-state')).not.toBeNull();
+
+    await harness.navigateByUrl('/catalogue.html?author=Helias');
+    await settle();
+    expect(rows()).toEqual(['mod-2', 'mod-1']);
+    expect(element().querySelector('.results-count')?.textContent).toBe('2 repositories');
   });
 
   it('should keep the page in the URL', async () => {

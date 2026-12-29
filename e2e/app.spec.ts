@@ -86,6 +86,11 @@ test.describe('Git Catalogue App', () => {
     );
 
     await page.goto('/catalogue.html');
+    // the link of the row covers the arrow, so Playwright needs force to click there
+    await page.locator('.repo-row-arrow').first().click({ force: true });
+    await expect(page).toHaveURL(/\/catalogue\/details\/2\//);
+    await page.goBack();
+
     await page.getByRole('link', { name: 'Repositories by Someone' }).first().click();
     await expect(page).toHaveURL('/catalogue.html?author=Someone');
     await expect(page.getByRole('heading', { level: 1, name: 'Someone' })).toBeVisible();

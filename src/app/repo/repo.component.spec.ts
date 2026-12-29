@@ -50,6 +50,14 @@ describe('RepoComponent', () => {
     expect(render().querySelector('.repo-row-author a')?.getAttribute('href')).toBe('/catalogue.html?author=azerothcore');
   });
 
+  it('should not link the author when asked to', () => {
+    fixture.componentRef.setInput('linkAuthor', false);
+    const author = render().querySelector('.repo-row-author');
+
+    expect(author?.querySelector('a')).toBeNull();
+    expect(author?.textContent?.trim()).toBe('azerothcore/mod-example');
+  });
+
   it('should show at most four topics', () => {
     const topics = Array.from(render().querySelectorAll('.repo-row-topics span')).map((topic) => topic.textContent);
 

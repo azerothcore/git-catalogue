@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationStart, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
 const READY_CLASS = 'catalogue-ready';
@@ -21,6 +21,17 @@ export class CatalogueComponent {
   private hideTimer?: number;
 
   constructor() {
+    const events$ = inject(Router).events.pipe(takeUntilDestroyed());
+    let isNewPage = false;
+    events$.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        // the browser itself restores the scroll position on a reload (the first navigation) and on back and forward
+        isNewPage = event.id > 1 && event.navigationTrigger !== 'popstate';
+      } else if (event instanceof NavigationEnd && isNewPage) {
+        window.scrollTo(0, 0);
+      }
+    });
+
     inject(DestroyRef).onDestroy(() => {
       this.clearTimers();
       document.body.classList.remove(READY_CLASS);
@@ -35,12 +46,7 @@ export class CatalogueComponent {
     this.veilVisible.set(true);
     this.hideTimer = window.setTimeout(() => this.finishTransition(), VEIL_DURATION_MS);
 
-    inject(Router)
-      .events.pipe(
-        filter((event) => event instanceof NavigationStart),
-        takeUntilDestroyed(),
-      )
-      .subscribe(() => this.replayVeil());
+    events$.pipe(filter((event) => event instanceof NavigationStart)).subscribe(() => this.replayVeil());
   }
 
   private replayVeil(): void {

@@ -85,10 +85,11 @@
     text-decoration: none;
   }
 
-  // the whole row opens the details page
+  // the whole row opens the details page, z-index keeps the animated stars and arrow below
   &::after {
     content: '';
     position: absolute;
+    z-index: 1;
     inset: 0;
   }
 
@@ -116,7 +117,7 @@
   a {
     // above the link that covers the row
     position: relative;
-    z-index: 1;
+    z-index: 2;
     padding: 0.45rem 0;
     color: #5f6b7a;
     text-decoration: underline;

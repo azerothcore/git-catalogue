@@ -45,7 +45,8 @@ export class AuthorComponent {
 
   private readonly tabs = Object.keys(this.catalogueService.config.tabs).map((label) => this.catalogueService.tabItems(label));
 
-  protected readonly loading = computed(() => this.tabs.some((items) => !items()));
+  protected readonly failedTabs = this.catalogueService.failedTabs;
+  protected readonly loading = computed(() => this.tabs.filter((items) => !items()).length > this.failedTabs().length);
   protected readonly repos = computed(() => {
     const login = this.author().toLowerCase();
     const byId = new Map<number, Repository>();
