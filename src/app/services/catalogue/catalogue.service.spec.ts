@@ -126,6 +126,7 @@ describe('CatalogueService', () => {
         .flush('rate limited', { status: 403, statusText: 'Forbidden' });
 
       expect(items()).toBeUndefined();
+      expect(service.failedTabs()).toEqual(['Modules']);
       expect(console.error).toHaveBeenCalled();
     });
 

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, Injector, Signal } from '@angular/core';
+import { inject, Injectable, Injector, signal, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { defer, EMPTY, Observable, of } from 'rxjs';
 import { catchError, expand, map, reduce, shareReplay, tap } from 'rxjs/operators';
@@ -46,6 +46,10 @@ export class CatalogueService {
 
   private readonly tabItemsByName = new Map<string, Signal<Repository[] | undefined>>();
 
+  private readonly failedTabNames = signal<string[]>([]);
+  /** Tabs that could not be loaded, their items stay undefined */
+  readonly failedTabs = this.failedTabNames.asReadonly();
+
   // every tab reads the same file, so one download is enough
   private readonly preGeneratedFile$ = defer(() =>
     this.http.get<PreGeneratedCatalogue>(this.config.preGeneratedFileUrl || DEFAULT_PRE_GENERATED_FILE_URL),
@@ -61,6 +65,7 @@ export class CatalogueService {
         // toSignal would rethrow the error on every read and break the whole template
         catchError((error) => {
           console.error(error);
+          this.failedTabNames.update((names) => [...names, tabName]);
           return EMPTY;
         }),
       );

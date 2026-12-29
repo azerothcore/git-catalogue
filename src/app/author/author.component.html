@@ -1,0 +1,87 @@
+<section class="catalogue-v2">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a [routerLink]="returnUrl"><fa-icon [icon]="faCaretLeft" /> Catalogue</a>
+    <span class="sep">/</span>
+    <span class="current" aria-current="page">{{ login() }}</span>
+  </nav>
+
+  @if (failedTabs().length) {
+    <p class="load-error" role="alert">Some repositories could not be loaded, try again later.</p>
+  }
+
+  @if (repos().length) {
+    <header class="author-hero">
+      @if (avatarUrl(); as avatar) {
+        <img class="author-avatar" [src]="avatar" alt="" />
+      }
+      <h1>{{ login() }}</h1>
+      <a class="btn btn-dark" [href]="`https://github.com/${login()}`" target="_blank" rel="noopener">
+        <fa-icon [icon]="faGithub" />
+        GitHub profile
+      </a>
+    </header>
+
+    <ng-template #pager>
+      <mat-paginator
+        [pageIndex]="pageIndex()"
+        [length]="repos().length"
+        [pageSize]="pageSize.size()"
+        [pageSizeOptions]="pageSize.options"
+        [selectConfig]="pageSizeSelectConfig"
+        (page)="onPageChange($event)"
+      />
+    </ng-template>
+
+    <div class="results-head">
+      <span class="results-count" role="status">{{ resultsLabel() }}{{ loading() ? ', loading more…' : '' }}</span>
+      <div class="results-actions">
+        @if (repos().length > pageSize.options[0]) {
+          <ng-container [ngTemplateOutlet]="pager" />
+        }
+        <div class="sort-box">
+          <fa-icon class="sort-icon" [icon]="faSortAmountDown" aria-hidden="true" />
+          <select id="sort" [(ngModel)]="sort" (ngModelChange)="goToPage(0)" aria-label="Sort repositories">
+            @for (option of sortOptions; track option.key) {
+              <option [value]="option.key">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-list">
+      @for (item of pageItems(); track item.id; let i = $index) {
+        <app-repo
+          [style.animation-delay.ms]="staggeredRow(i) * 45"
+          [repo]="item"
+          [linkAuthor]="false"
+          [starDelay]="staggeredRow(i) * 160"
+        />
+      }
+    </div>
+
+    @if (repos().length > pageSize.options[0]) {
+      <ng-container [ngTemplateOutlet]="pager" />
+    }
+  } @else if (loading()) {
+    <p class="sr-only" role="status">Loading repositories…</p>
+    <div class="skeleton-list" aria-hidden="true">
+      @for (row of skeletonRows; track $index) {
+        <div class="skeleton-row">
+          <span class="skeleton-icon"></span>
+          <span class="skeleton-body">
+            <span class="skeleton-line" style="width: 30%"></span>
+            <span class="skeleton-line" style="width: 62%"></span>
+          </span>
+        </div>
+      }
+    </div>
+  } @else if (!failedTabs().length) {
+    <div class="empty-state" role="status">
+      <fa-icon [icon]="faSearch" />
+      <h1>No repositories found</h1>
+      <p>Nobody called “{{ author() }}” has a repository in this catalogue.</p>
+      <a class="btn btn-outline-light btn-sm" routerLink="/home">Browse the catalogue</a>
+    </div>
+  }
+</section>

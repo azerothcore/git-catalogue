@@ -35,11 +35,11 @@ import {
 } from './catalogue-filter';
 
 const PAGE_STORAGE_KEY = 'azerothcore.catalogue.page';
-const SORT_STORAGE_KEY = 'azerothcore.catalogue.sort';
+export const SORT_STORAGE_KEY = 'azerothcore.catalogue.sort';
 const SEARCH_STORAGE_KEY = 'azerothcore.catalogue.search';
 const TOP_TOPICS_COUNT = 14;
 // past this row the entrance animations stop adding delay, otherwise the end of a 100 row page stays invisible for seconds
-const LAST_STAGGERED_ROW = 9;
+export const LAST_STAGGERED_ROW = 9;
 
 type CatalogueTab = {
   label: string;
@@ -57,7 +57,7 @@ function readPage(): number {
   return isNaN(page) || page < 0 ? 0 : page;
 }
 
-function readSort(): SortKey {
+export function readSort(): SortKey {
   const stored = readSessionItem(SORT_STORAGE_KEY);
   return SORT_OPTIONS.find((option) => option.key === stored)?.key ?? 'stars';
 }

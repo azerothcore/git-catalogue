@@ -4,6 +4,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faStar } from '@fortawesome/free-solid-svg-icons';
 import { Repository } from 'src/@types';
 import { TimeAgoPipe } from '../pipes/time-ago.pipe';
+import { AUTHOR_PATH, repoAuthor } from '../services/catalogue/author';
 import { CatalogueService } from '../services/catalogue/catalogue.service';
 import { fallbackIconUrl, repoIconUrl } from '../services/catalogue/repo-icon';
 import { repoDetailsLink } from '../services/catalogue/repo-url';
@@ -20,12 +21,15 @@ const MAX_VISIBLE_TOPICS = 4;
 export class RepoComponent {
   readonly repo = input.required<Repository>();
   readonly starDelay = input(0);
+  readonly linkAuthor = input(true);
 
   protected readonly faStar = faStar;
   protected readonly fallbackIcon = fallbackIconUrl(inject(CatalogueService).config);
   protected readonly repoDetailsLink = repoDetailsLink;
+  protected readonly authorPath = AUTHOR_PATH;
 
   protected readonly icon = linkedSignal(() => repoIconUrl(this.repo().full_name));
+  protected readonly author = computed(() => repoAuthor(this.repo()));
   protected readonly visibleTopics = computed(() => (this.repo().topics ?? []).slice(0, MAX_VISIBLE_TOPICS));
   protected readonly isPopular = computed(() => this.repo().stargazers_count > 300);
   protected readonly starList = computed(() => {
