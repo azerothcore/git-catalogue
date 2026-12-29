@@ -620,6 +620,14 @@ h1 {
 ::ng-deep mat-paginator,
 ::ng-deep mat-paginator.mat-mdc-paginator {
   background: transparent !important;
+  --mat-paginator-form-field-container-height: 36px;
+  --mat-paginator-form-field-container-vertical-padding: 6px;
+  --mat-paginator-page-size-select-width: 76px;
+  --mat-form-field-outlined-container-shape: 10px;
+  --mat-form-field-outlined-outline-color: #dfe3e9;
+  --mat-form-field-outlined-hover-outline-color: #c3c9d2;
+  --mat-form-field-outlined-focus-outline-color: #b4232a;
+  --mat-select-focused-arrow-color: #b4232a;
 
   .mat-mdc-paginator {
     background: transparent !important;
@@ -629,6 +637,7 @@ h1 {
     background: transparent;
   }
 
+  .mat-mdc-paginator-page-size-label,
   .mat-mdc-paginator-range-label {
     color: #8a94a3;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -650,6 +659,12 @@ h1 {
   .mat-mdc-icon-button[disabled] .mat-mdc-paginator-icon {
     fill: #c3c9d2;
   }
+}
+
+::ng-deep .page-size-panel.mat-mdc-select-panel {
+  --mat-option-selected-state-label-text-color: #b4232a;
+  // the default 275px cuts off the last page size
+  max-height: 320px;
 }
 
 @media (max-width: 991px) {
