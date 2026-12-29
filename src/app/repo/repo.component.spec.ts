@@ -1,10 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Repository } from 'src/@types';
+import { Config } from '../services/catalogue/catalogue.model';
+import { CatalogueService } from '../services/catalogue/catalogue.service';
 import { RepoComponent } from './repo.component';
 
 describe('RepoComponent', () => {
   let fixture: ComponentFixture<RepoComponent>;
+  let config: Partial<Config>;
 
   const REPO = {
     id: 7,
@@ -24,7 +27,10 @@ describe('RepoComponent', () => {
   };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    config = {};
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: CatalogueService, useValue: { config } }],
+    });
     fixture = TestBed.createComponent(RepoComponent);
   });
 
@@ -81,5 +87,19 @@ describe('RepoComponent', () => {
     fixture.detectChanges();
 
     expect(image.getAttribute('src')).toBe('https://avatars0.githubusercontent.com/u/20147732?v=4');
+  });
+
+  it('should use the default icon of the config, also when it does not load', () => {
+    config.defaultIconUrl = 'https://example.com/default.png';
+    fixture = TestBed.createComponent(RepoComponent);
+    const image = render().querySelector('img') as HTMLImageElement;
+    const setSrc = spyOnProperty(image, 'src', 'set').and.callThrough();
+
+    image.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    image.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(setSrc.calls.allArgs()).toEqual([['https://example.com/default.png']]);
   });
 });

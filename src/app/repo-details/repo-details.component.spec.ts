@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { Repository } from 'src/@types';
 import { routes } from '../app.routes';
+import { Config } from '../services/catalogue/catalogue.model';
 import { CatalogueService } from '../services/catalogue/catalogue.service';
 import { RepoDetailsComponent } from './repo-details.component';
 
@@ -33,7 +34,10 @@ const repository = (extra: Partial<Repository> = {}) =>
     ...extra,
   }) as Repository;
 
-const configure = () => TestBed.configureTestingModule({ providers: [provideRouter([]), provideMarkdown()] });
+const configure = (config: Partial<Config> = {}) =>
+  TestBed.configureTestingModule({
+    providers: [provideRouter([]), provideMarkdown(), { provide: CatalogueService, useValue: { config } }],
+  });
 
 const create = (repo: Repository, readme = ''): ComponentFixture<RepoDetailsComponent> => {
   const fixture = TestBed.createComponent(RepoDetailsComponent);
@@ -155,6 +159,21 @@ describe('RepoDetailsComponent', () => {
     expect(logo.getAttribute('src')).toBe('https://avatars0.githubusercontent.com/u/20147732?v=4');
   });
 
+  it('should use the default logo of the config, also when it does not load', () => {
+    TestBed.resetTestingModule();
+    configure({ defaultIconUrl: 'https://example.com/default.png' });
+    const fixture = create(repository());
+    const logo: HTMLImageElement = fixture.nativeElement.querySelector('.repo-hero-logo');
+    const setSrc = spyOnProperty(logo, 'src', 'set').and.callThrough();
+
+    logo.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    logo.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(setSrc.calls.allArgs()).toEqual([['https://example.com/default.png']]);
+  });
+
   it('should try the icon of the new repository when the route data changes', () => {
     const fixture = create(repository());
     const logo: HTMLImageElement = fixture.nativeElement.querySelector('.repo-hero-logo');
@@ -202,7 +221,7 @@ describe('RepoDetailsComponent routes', () => {
         provideRouter(routes, withComponentInputBinding()),
         provideLocationMocks(),
         provideMarkdown(),
-        { provide: CatalogueService, useValue: { getLocalRepo, getReadme } },
+        { provide: CatalogueService, useValue: { config: {}, getLocalRepo, getReadme } },
       ],
     });
 
