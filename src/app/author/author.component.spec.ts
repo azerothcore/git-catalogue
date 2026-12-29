@@ -119,7 +119,7 @@ describe('AuthorComponent', () => {
     failedTabs.set(['Tools']);
     await open('/catalogue.html?author=nobody');
     expect(element().querySelector('.load-error')).not.toBeNull();
-    expect(element().querySelector('.empty-state')).not.toBeNull();
+    expect(element().querySelector('.skeleton-list, .empty-state')).toBeNull();
 
     await harness.navigateByUrl('/catalogue.html?author=Helias');
     await settle();

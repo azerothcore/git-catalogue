@@ -61,7 +61,7 @@
         </div>
       }
     </div>
-  } @else {
+  } @else if (!failedTabs().length) {
     <div class="empty-state" role="status">
       <fa-icon [icon]="faSearch" />
       <h1>No repositories found</h1>

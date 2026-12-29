@@ -25,7 +25,7 @@ export class CatalogueComponent {
     let isNewPage = false;
     events$.subscribe((event) => {
       if (event instanceof NavigationStart) {
-        // the browser itself restores the scroll position on a reload (the first navigation) and on back and forward
+        // on back and forward the browser itself restores the scroll position
         isNewPage = event.id > 1 && event.navigationTrigger !== 'popstate';
       } else if (event instanceof NavigationEnd && isNewPage) {
         window.scrollTo(0, 0);
