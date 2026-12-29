@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, linkedSignal } from '@angular/core';
+import { Location } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
@@ -7,6 +8,7 @@ import { MarkdownComponent } from 'ngx-markdown';
 import { MomentModule } from 'ngx-moment';
 import { EmojiFixupPipe } from '../pipes/emoji-fixup.pipe';
 import { FALLBACK_REPO_ICON, repoIconUrl } from '../services/catalogue/repo-icon';
+import { repoDetailsPath } from '../services/catalogue/repo-url';
 import { RepoDetailsData } from '../services/resolvers/repo-details.resolver';
 import { readSessionItem, RETURN_URL_STORAGE_KEY } from '../services/storage/session-storage';
 
@@ -14,7 +16,7 @@ const ABSOLUTE_URL = /^([a-z][a-z\d+.-]*:|\/\/)/i;
 
 function readReturnUrl(): string {
   const url = readSessionItem(RETURN_URL_STORAGE_KEY);
-  return url?.startsWith('/') && !url.startsWith('/details/') ? url : '/home';
+  return url?.startsWith('/') && !url.startsWith('/details/') && !url.startsWith('/catalogue/details/') ? url : '/home';
 }
 
 @Component({
@@ -44,8 +46,15 @@ export class RepoDetailsComponent {
   protected readonly logo = linkedSignal(() => repoIconUrl(this.repo().full_name));
 
   constructor() {
+    const location = inject(Location);
     effect(() => {
       window.parent.document.title = this.repo().name;
+    });
+    effect(() => {
+      const path = repoDetailsPath(this.repo().id, this.repo().name);
+      if (location.path() !== path) {
+        location.replaceState(path);
+      }
     });
   }
 

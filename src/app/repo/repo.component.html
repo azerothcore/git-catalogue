@@ -1,4 +1,4 @@
-<a class="repo-row" [routerLink]="['/details', repo().id]">
+<a class="repo-row" [routerLink]="repoDetailsLink(repo())">
   <img class="repo-row-icon" [src]="icon()" [alt]="repo().name" loading="lazy" (error)="icon.set(fallbackIcon)" />
 
   <div class="repo-row-body">
