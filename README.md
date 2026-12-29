@@ -122,6 +122,9 @@ Set the `blacklist` key in `src/assets/config.json`, next to the other settings,
 
 The blacklist only affects the lists: the details page of a hidden repository still opens from a direct link.
 
+### Repositories per page
+Visitors choose between 10, 15, 30, 50 and 100 repositories per page, and their browser remembers the choice. The `pageSize` key is the number they start with. It is added to the choices when it is a different number.
+
 ## GitHub Actions Setup
 
 ### In your website repository

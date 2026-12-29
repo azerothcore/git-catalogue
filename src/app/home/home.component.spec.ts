@@ -10,6 +10,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { Repository } from 'src/@types';
 import { Config } from '../services/catalogue/catalogue.model';
 import { CatalogueService } from '../services/catalogue/catalogue.service';
+import { APP_CONFIG } from '../services/config/config.token';
+import { PAGE_SIZE_STORAGE_KEY } from '../services/page-size/page-size.service';
 import { HomeComponent } from './home.component';
 
 const PAGE_KEY = 'azerothcore.catalogue.page';
@@ -55,6 +57,7 @@ describe('HomeComponent', () => {
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         provideLocationMocks(),
+        { provide: APP_CONFIG, useValue: CONFIG },
         { provide: CatalogueService, useValue: { config: CONFIG, tabItems: (label: string) => items[label] } },
       ],
     });
@@ -88,7 +91,7 @@ describe('HomeComponent', () => {
     await settle();
   };
   const goToPage = async (pageIndex: number) => {
-    paginator().triggerEventHandler('page', { pageIndex });
+    paginator().triggerEventHandler('page', { pageIndex, pageSize: paginator().componentInstance.pageSize });
     await settle();
   };
   const click = async (selector: string, text?: string) => {
@@ -99,8 +102,13 @@ describe('HomeComponent', () => {
     await settle();
   };
 
-  beforeEach(() => sessionStorage.clear());
-  afterEach(() => sessionStorage.clear());
+  const clearStorage = () => {
+    sessionStorage.clear();
+    localStorage.removeItem(PAGE_SIZE_STORAGE_KEY);
+  };
+
+  beforeEach(clearStorage);
+  afterEach(clearStorage);
 
   describe('results', () => {
     beforeEach(async () => {
@@ -269,6 +277,100 @@ describe('HomeComponent', () => {
 
       expect(paginator().componentInstance.pageIndex).toBe(0);
       expect(sortSelect().value).toBe('stars');
+    });
+  });
+
+  describe('page size', () => {
+    const MANY = Array.from({ length: 120 }, (_, index) => repo(index + 1, 1000 - index));
+
+    const paginators = () => fixture.debugElement.queryAll(By.directive(MatPaginator));
+    const pickPageSize = async (size: number, position = 0) => {
+      const select = paginators()[position].nativeElement.querySelector('mat-select') as HTMLElement;
+      select.click();
+      await settle();
+      Array.from(document.querySelectorAll<HTMLElement>('mat-option'))
+        .find((option) => option.textContent?.trim() === String(size))
+        ?.click();
+      await settle();
+    };
+
+    beforeEach(() => {
+      configure();
+      modules.set(MANY);
+    });
+
+    it('should offer the fixed sizes and the configured one', async () => {
+      await create();
+
+      (paginator().nativeElement.querySelector('mat-select') as HTMLElement).click();
+      await settle();
+
+      const options = Array.from(document.querySelectorAll('mat-option')).map((option) => option.textContent?.trim());
+      expect(options).toEqual(['2', '10', '15', '30', '50', '100']);
+    });
+
+    it('should show the chosen number of repositories, save it and update both paginators', async () => {
+      await create();
+
+      await pickPageSize(30, 1);
+
+      expect(rows().length).toBe(30);
+      expect(localStorage.getItem(PAGE_SIZE_STORAGE_KEY)).toBe('30');
+      expect(paginators().map((debug) => debug.componentInstance.pageSize)).toEqual([30, 30]);
+    });
+
+    it('should stay on the page with the first repository that was listed', async () => {
+      localStorage.setItem(PAGE_SIZE_STORAGE_KEY, '10');
+      await create();
+      await goToPage(4);
+      expect(rows()[0]).toBe('mod-41');
+
+      await pickPageSize(15);
+
+      expect(rows()[0]).toBe('mod-31');
+      expect(rows()).toContain('mod-41');
+      expect(sessionStorage.getItem(PAGE_KEY)).toBe('2');
+    });
+
+    it('should start with the saved size', async () => {
+      localStorage.setItem(PAGE_SIZE_STORAGE_KEY, '100');
+
+      await create();
+
+      expect(rows().length).toBe(100);
+    });
+
+    it('should show the last page when the restored page is past the end', async () => {
+      localStorage.setItem(PAGE_SIZE_STORAGE_KEY, '100');
+      sessionStorage.setItem(PAGE_KEY, '9');
+
+      await create();
+
+      expect(rows().length).toBe(20);
+      expect(paginator().componentInstance.pageIndex).toBe(1);
+    });
+
+    it('should keep the size when searching, sorting and changing tabs', async () => {
+      await create();
+      await pickPageSize(10);
+
+      await type('mod-1');
+      expect(rows().length).toBe(10);
+      await pick(sortSelect(), 'created');
+      expect(rows().length).toBe(10);
+      fixture.debugElement.query(By.directive(MatTabGroup)).triggerEventHandler('selectedTabChange', { index: 1 });
+      await settle();
+
+      expect(paginator().componentInstance.pageSize).toBe(10);
+    });
+
+    it('should not make the last rows of a long page wait for their entrance animation', async () => {
+      localStorage.setItem(PAGE_SIZE_STORAGE_KEY, '100');
+
+      await create();
+
+      const delays = Array.from(element.querySelectorAll<HTMLElement>('app-repo')).map((row) => parseInt(row.style.animationDelay, 10));
+      expect(Math.max(...delays)).toBeLessThan(500);
     });
   });
 
