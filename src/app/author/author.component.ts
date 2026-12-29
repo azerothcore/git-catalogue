@@ -1,4 +1,4 @@
-import { Location } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -20,7 +20,7 @@ import { readReturnUrl, writeSessionItem } from '../services/storage/session-sto
   templateUrl: './author.component.html',
   // the list looks the same as the one of the home page
   styleUrls: ['../home/home.component.scss', './author.component.scss'],
-  imports: [FaIconComponent, FormsModule, MatPaginator, RepoComponent, RouterLink],
+  imports: [FaIconComponent, FormsModule, MatPaginator, NgTemplateOutlet, RepoComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthorComponent {

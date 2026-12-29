@@ -21,15 +21,31 @@
       </a>
     </header>
 
+    <ng-template #pager>
+      <mat-paginator
+        [pageIndex]="pageIndex()"
+        [length]="repos().length"
+        [pageSize]="pageSize.size()"
+        [pageSizeOptions]="pageSize.options"
+        [selectConfig]="pageSizeSelectConfig"
+        (page)="onPageChange($event)"
+      />
+    </ng-template>
+
     <div class="results-head">
       <span class="results-count" role="status">{{ resultsLabel() }}{{ loading() ? ', loading more…' : '' }}</span>
-      <div class="sort-box">
-        <fa-icon class="sort-icon" [icon]="faSortAmountDown" aria-hidden="true" />
-        <select id="sort" [(ngModel)]="sort" (ngModelChange)="goToPage(0)" aria-label="Sort repositories">
-          @for (option of sortOptions; track option.key) {
-            <option [value]="option.key">{{ option.label }}</option>
-          }
-        </select>
+      <div class="results-actions">
+        @if (repos().length > pageSize.options[0]) {
+          <ng-container [ngTemplateOutlet]="pager" />
+        }
+        <div class="sort-box">
+          <fa-icon class="sort-icon" [icon]="faSortAmountDown" aria-hidden="true" />
+          <select id="sort" [(ngModel)]="sort" (ngModelChange)="goToPage(0)" aria-label="Sort repositories">
+            @for (option of sortOptions; track option.key) {
+              <option [value]="option.key">{{ option.label }}</option>
+            }
+          </select>
+        </div>
       </div>
     </div>
 
@@ -45,14 +61,7 @@
     </div>
 
     @if (repos().length > pageSize.options[0]) {
-      <mat-paginator
-        [pageIndex]="pageIndex()"
-        [length]="repos().length"
-        [pageSize]="pageSize.size()"
-        [pageSizeOptions]="pageSize.options"
-        [selectConfig]="pageSizeSelectConfig"
-        (page)="onPageChange($event)"
-      />
+      <ng-container [ngTemplateOutlet]="pager" />
     }
   } @else if (loading()) {
     <p class="sr-only" role="status">Loading repositories…</p>

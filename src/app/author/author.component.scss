@@ -66,6 +66,11 @@
   background: #eef0f3;
 }
 
+.results-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .sort-box {
   height: 44px;
 }
