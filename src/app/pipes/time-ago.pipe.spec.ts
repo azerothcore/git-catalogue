@@ -46,6 +46,7 @@ describe('TimeAgoPipe', () => {
     { age: 26 * DAY, text: 'a month ago' },
     { age: 46 * DAY, text: '2 months ago' },
     { age: 304 * DAY, text: '10 months ago' },
+    { age: 317 * DAY, text: '10 months ago' },
     { age: 320 * DAY, text: 'a year ago' },
     { age: 548 * DAY, text: '2 years ago' },
     { age: 3653 * DAY, text: '10 years ago' },

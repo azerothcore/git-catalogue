@@ -1,32 +1,36 @@
 import { DestroyRef, inject, NgZone, Pipe, PipeTransform, signal } from '@angular/core';
-import { FormatDistanceFn, formatDistanceStrict, FormatDistanceStrictUnit } from 'date-fns';
-import { millisecondsInDay, millisecondsInHour, millisecondsInMinute, millisecondsInSecond } from 'date-fns/constants';
+import { addMonths, differenceInMonths } from 'date-fns';
+import { daysInYear, millisecondsInDay, millisecondsInHour, millisecondsInMinute, millisecondsInSecond } from 'date-fns/constants';
 
 const REFRESH_INTERVAL = 30 * millisecondsInSecond;
+const MILLISECONDS_IN_MONTH = (daysInYear / 12) * millisecondsInDay;
 
-/** Each unit is used below its limit, so that 45 minutes already read as "an hour" and 26 days as "a month" */
-const UNIT_LIMITS: [FormatDistanceStrictUnit, number][] = [
-  ['second', 44.5 * millisecondsInSecond],
-  ['minute', 44.5 * millisecondsInMinute],
-  ['hour', 21.5 * millisecondsInHour],
-  ['day', 25.5 * millisecondsInDay],
-  ['month', 319.5 * millisecondsInDay],
+/** Full calendar months plus the started one as a fraction, which `differenceInMonths` leaves out */
+function monthsBetween(start: number, end: number): number {
+  const months = differenceInMonths(end, start);
+  return months + (end - addMonths(start, months).getTime()) / MILLISECONDS_IN_MONTH;
+}
+
+/** The first unit whose rounded count stays below its limit is shown, so 45 minutes already read as "an hour" */
+const UNITS = [
+  { name: 'minute', one: 'a minute', limit: 45, count: (start: number, end: number) => (end - start) / millisecondsInMinute },
+  { name: 'hour', one: 'an hour', limit: 22, count: (start: number, end: number) => (end - start) / millisecondsInHour },
+  { name: 'day', one: 'a day', limit: 26, count: (start: number, end: number) => (end - start) / millisecondsInDay },
+  { name: 'month', one: 'a month', limit: 11, count: monthsBetween },
+  { name: 'year', one: 'a year', limit: Infinity, count: (start: number, end: number) => monthsBetween(start, end) / 12 },
 ];
 
-const SINGULARS: Record<string, string> = {
-  xMinutes: 'a minute',
-  xHours: 'an hour',
-  xDays: 'a day',
-  xMonths: 'a month',
-  xYears: 'a year',
-};
-
-/** Says "an hour" and "a few seconds" where the default locale of date-fns says "1 hour" and "12 seconds" */
-const formatDistance: FormatDistanceFn = (token, count, options) => {
-  const plural = `${count} ${token.slice(1).toLowerCase()}`;
-  const distance = token === 'xSeconds' ? 'a few seconds' : count === 1 ? SINGULARS[token] : plural;
-  return options?.comparison === 1 ? `in ${distance}` : `${distance} ago`;
-};
+function distanceInWords(start: number, end: number): string {
+  if (Math.round((end - start) / millisecondsInSecond) >= 45) {
+    for (const { name, one, limit, count } of UNITS) {
+      const units = Math.round(count(start, end));
+      if (units < limit) {
+        return units === 1 ? one : `${units} ${name}s`;
+      }
+    }
+  }
+  return 'a few seconds';
+}
 
 /** Shows how long ago a date was, like "3 months ago", and keeps the text up to date while it is on the page */
 @Pipe({ name: 'timeAgo', pure: false })
@@ -39,13 +43,12 @@ export class TimeAgoPipe implements PipeTransform {
   }
 
   transform(value: string | null | undefined): string {
-    const date = new Date(value ?? NaN);
-    const age = Math.abs(this.now() - date.getTime());
-    if (isNaN(age)) {
+    const time = Date.parse(value ?? '');
+    if (isNaN(time)) {
       return '';
     }
 
-    const unit = UNIT_LIMITS.find(([, limit]) => age < limit)?.[0] ?? 'year';
-    return formatDistanceStrict(date, this.now(), { unit, locale: { formatDistance } });
+    const now = this.now();
+    return time > now ? `in ${distanceInWords(now, time)}` : `${distanceInWords(time, now)} ago`;
   }
 }
