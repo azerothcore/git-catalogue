@@ -44,7 +44,7 @@
       {{ repo().stargazers_count }}
     </span>
     @if (repo().pushed_at; as pushedAt) {
-      <span class="repo-row-updated">{{ pushedAt | amTimeAgo }}</span>
+      <span class="repo-row-updated">{{ pushedAt | timeAgo }}</span>
     }
     <span class="repo-row-arrow" aria-hidden="true">→</span>
   </div>

@@ -109,11 +109,11 @@
         </div>
         <div>
           <dt>Created</dt>
-          <dd>{{ repo().created_at | amTimeAgo }}</dd>
+          <dd>{{ repo().created_at | timeAgo }}</dd>
         </div>
         <div>
           <dt>Last update</dt>
-          <dd>{{ repo().pushed_at | amTimeAgo }}</dd>
+          <dd>{{ repo().pushed_at | timeAgo }}</dd>
         </div>
         @if (repo().homepage; as homepage) {
           <div>
